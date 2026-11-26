@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cherry's Wishlist</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans for warm, celebratory editorial charm -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream-bg: #fff9f5;
+      --blush-soft: #ffe4ee;
+      --blush-accent: #f472b6;
+      --lavender-soft: #f3e8ff;
+      --lavender-accent: #a855f7;
+      --gold-accent: #eab308;
+      --ink-plum: #3b1d36;
+      --ink-muted: #6e4f68;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(244, 114, 182, 0.16) 0%, transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.15) 0%, transparent 32%),
+        radial-gradient(circle at 50% 92%, rgba(234, 179, 8, 0.12) 0%, transparent 35%);
+      color: var(--ink-plum);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
+    }
+
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+
+    /* Fluid Responsive Typography via clamp() */
+    .fluid-page-title {
+      font-size: clamp(2.1rem, 6.5vw, 3.5rem);
+      line-height: 1.08;
+    }
+
+    .fluid-subtitle {
+      font-size: clamp(1.1rem, 3.2vw, 1.45rem);
+      line-height: 1.3;
+    }
+
+    .fluid-card-title {
+      font-size: clamp(1.2rem, 3.4vw, 1.5rem);
+      line-height: 1.25;
+    }
+
+    .fluid-body {
+      font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+      line-height: 1.6;
+    }
+
+    /* Soft Warm Card & Micro-Interactions */
+    .wishlist-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(244, 114, 182, 0.28);
+      box-shadow: 0 12px 28px -12px rgba(91, 33, 86, 0.14), 0 0 0 1px rgba(234, 179, 8, 0.18);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease,
+                  background-color 0.22s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .wishlist-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(244, 114, 182, 0.65);
+      box-shadow: 0 18px 34px -12px rgba(168, 85, 247, 0.2);
+    }
+
+    .wishlist-card.is-selected {
+      background: linear-gradient(165deg, #fffdf9 0%, #fff0f6 55%, #f7efff 100%);
+      border-color: #eab308;
+      box-shadow: 0 18px 36px -10px rgba(234, 179, 8, 0.32), 0 0 0 3px rgba(244, 114, 182, 0.35);
+      transform: translateY(-3px);
+    }
+
+    .soft-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.18s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 46px;
+    }
+
+    .soft-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .soft-btn:active {
+      transform: translateY(1px);
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-gentle-float {
+      animation: gentleFloat 3.4s ease-in-out infinite;
+    }
+
+    @keyframes popBadge {
+      0% { transform: scale(0.75); opacity: 0; }
+      75% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop-badge {
+      animation: popBadge 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparkleFall {
+      0% { transform: translateY(-16px) rotate(0deg) scale(0.8); opacity: 1; }
+      100% { transform: translateY(260px) rotate(420deg) scale(1.1); opacity: 0; }
+    }
+
+    .confetti-sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: sparkleFall 1.35s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="px-4 py-7 sm:px-6 sm:py-10 flex flex-col items-center justify-between">
+
+  <!-- Main Centered Showcase Container -->
+  <div class="w-full max-w-5xl mx-auto space-y-7 sm:space-y-9">
+
+    <!-- 1. Header / Greeting -->
+    <header class="text-center space-y-3 max-w-2xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-pink-200 shadow-sm text-xs sm:text-sm font-bold tracking-wide text-purple-800">
+        <span class="text-amber-500">✦</span>
+        <span>Curated Gift Picks</span>
+        <span class="text-pink-500">💗</span>
+      </div>
+
+      <h1 class="font-display fluid-page-title font-bold tracking-tight text-[#3b1d36]">
+        Cherry's Wishlist
+      </h1>
+
+      <p class="fluid-subtitle font-semibold text-pink-600">
+        Any of the three. 💗
+      </p>
+
+      <p class="fluid-body text-[#6e4f68] max-w-lg mx-auto">
+        Tap any card below to highlight your gift idea—every option is thoughtfully chosen and equally appreciated.
+      </p>
+    </header>
+
+    <!-- 2. Three Interactive Wishlist Cards -->
+    <main aria-label="Wishlist Items" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+
+      <!-- WISHLIST #1: Thermal Water Bottle with Handle and Straw -->
+      <article
+        id="card-1"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        data-card-id="1"
+        data-summary-title="Wishlist #1: Thermal Water Bottle with Handle and Straw (Pink or Purple)"
+        class="wishlist-card relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5 focus:outline-none focus:ring-4 focus:ring-pink-300"
+      >
+        <!-- Selection Badge (Appears when selected) -->
+        <div
+          id="badge-1"
+          class="hidden self-start items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-200 via-pink-200 to-purple-200 border border-amber-400/80 text-xs font-extrabold text-[#3b1d36] shadow-sm animate-pop-badge"
+        >
+          <span>Selected Gift Idea 💗</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-pink-100 text-pink-700 border border-pink-200">
+              Wishlist #1
+            </span>
+            <span class="text-amber-500 text-sm font-bold" aria-hidden="true">✦</span>
+          </div>
+
+          <!-- Custom SVG Illustration: Pink & Purple Insulated Thermal Bottle with Handle & Straw -->
+          <div class="w-full h-40 rounded-2xl bg-gradient-to-br from-pink-50 via-rose-50/70 to-purple-100/80 border border-pink-200/70 flex items-center justify-center p-3">
+            <svg class="w-32 h-32 animate-gentle-float" viewBox="0 0 140 140" role="img" aria-label="Cute pink and purple insulated thermal water bottle with carry handle and straw">
+              <!-- Soft Shadow -->
+              <ellipse cx="70" cy="128" rx="34" ry="6" fill="#e9d5ff" opacity="0.75"/>
+              <!-- Angled Straw -->
+              <path d="M82,34 L94,14 L106,18" fill="none" stroke="#c084fc" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M82,34 L94,14 L106,18" fill="none" stroke="#6b21a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+              <!-- Carry Handle Loop -->
+              <path d="M46,35 C34,35 32,51 45,53" fill="none" stroke="#d946ef" stroke-width="6" stroke-linecap="round"/>
+              <!-- Lid Cap -->
+              <rect x="44" y="29" width="52" height="14" rx="6" fill="#f472b6" stroke="#831843" stroke-width="2.5"/>
+              <rect x="46" y="40" width="48" height="7" rx="3.5" fill="#eab308"/>
+              <!-- Tapered Insulated Thermal Body (Pink to Lavender Gradient) -->
+              <defs>
+                <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f9a8d4"/>
+                  <stop offset="55%" stop-color="#f472b6"/>
+                  <stop offset="100%" stop-color="#c084fc"/>
+                </linearGradient>
+              </defs>
+              <path d="M47,47 L93,47 L99,116 C100,121 95,125 89,125 L51,125 C45,125 40,121 41,116 Z" fill="url(#bottleGrad)" stroke="#701a75" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Glossy Highlight -->
+              <path d="M54,55 L51,114" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+              <!-- Cute Heart Emblem on Bottle -->
+              <path d="M70,92 C70,92 58,83 58,75 C58,70 62,67 66,67 C68.5,67 70,69 70,70.5 C70,69 71.5,67 74,67 C78,67 82,70 82,75 C82,83 70,92 70,92 Z" fill="#fff9f5" stroke="#be185d" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <h2 class="font-display fluid-card-title font-bold text-[#3b1d36]">
+            Thermal Water Bottle with Handle and Straw (Pink or Purple)
+          </h2>
+
+          <p class="fluid-body text-[#6e4f68]">
+            Keeps drinks refreshingly cool all day with a handy carry loop and easy sip straw—ideal for errands, classes, or cozy desk days.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-pink-100">
+          <!-- Color Swatch Badges -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs font-bold text-pink-800">
+              <span class="w-3 h-3 rounded-full bg-pink-400 border border-pink-600/30"></span>
+              Pink
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800">
+              <span class="w-3 h-3 rounded-full bg-purple-400 border border-purple-600/30"></span>
+              Purple
+            </span>
+          </div>
+
+          <!-- Helpful Gift Notes -->
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#6e4f68]">
+            <span class="px-2.5 py-1 rounded-lg bg-[#fff9f5] border border-amber-200/80">❄️ Insulated</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#fff9f5] border border-amber-200/80">💧 Leak-resistant</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#fff9f5] border border-amber-200/80">🎒 Easy to carry</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- WISHLIST #2: Hair Accessories (Clamps, Clip, Scrunchies) -->
+      <article
+        id="card-2"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        data-card-id="2"
+        data-summary-title="Wishlist #2: Hair Accessories (Clamps, Clip, Scrunchies)"
+        class="wishlist-card relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5 focus:outline-none focus:ring-4 focus:ring-purple-300"
+      >
+        <!-- Selection Badge -->
+        <div
+          id="badge-2"
+          class="hidden self-start items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-200 via-pink-200 to-purple-200 border border-amber-400/80 text-xs font-extrabold text-[#3b1d36] shadow-sm animate-pop-badge"
+        >
+          <span>Selected Gift Idea 💗</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-purple-100 text-purple-700 border border-purple-200">
+              Wishlist #2
+            </span>
+            <span class="text-amber-500 text-sm font-bold" aria-hidden="true">✦</span>
+          </div>
+
+          <!-- Custom SVG Illustration: Claw Clamps, Hair Clip & Scrunchies -->
+          <div class="w-full h-40 rounded-2xl bg-gradient-to-br from-purple-50 via-fuchsia-50/60 to-amber-50/80 border border-purple-200/70 flex items-center justify-center p-3">
+            <svg class="w-36 h-32 animate-gentle-float" style="animation-delay: 0.4s;" viewBox="0 0 160 130" role="img" aria-label="Hair claw clamp, hair clip, and pastel velvet scrunchies">
+              <!-- Soft Shadow -->
+              <ellipse cx="80" cy="118" rx="54" ry="6" fill="#fae8ff" opacity="0.8"/>
+
+              <!-- Claw Clamp (Left) -->
+              <g transform="translate(22, 34)">
+                <path d="M6,26 C6,10 18,4 26,4 C34,4 46,10 46,26" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round"/>
+                <path d="M10,26 L6,42 M20,26 L18,44 M32,26 L34,44 M42,26 L46,42" stroke="#7e22ce" stroke-width="5.5" stroke-linecap="round"/>
+                <circle cx="26" cy="14" r="4" fill="#fde047"/>
+              </g>
+
+              <!-- Hair Clip (Top Center-Right) -->
+              <g transform="translate(82, 24) rotate(12)">
+                <rect x="4" y="8" width="52" height="13" rx="6.5" fill="#f472b6" stroke="#831843" stroke-width="2.2"/>
+                <circle cx="18" cy="14.5" r="3" fill="#fff9f5"/>
+                <circle cx="30" cy="14.5" r="3.5" fill="#fde047"/>
+                <circle cx="42" cy="14.5" r="3" fill="#fff9f5"/>
+              </g>
+
+              <!-- Plush Scrunchie (Bottom Right) -->
+              <g transform="translate(94, 66)">
+                <circle cx="24" cy="24" r="20" fill="#f9a8d4" stroke="#9d174d" stroke-width="2.2"/>
+                <path d="M10,12 C18,6 30,6 38,12 C44,20 44,28 38,36 C30,42 18,42 10,36 C4,28 4,20 10,12 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.65" stroke-dasharray="6 5"/>
+                <circle cx="24" cy="24" r="8" fill="#fff9f5" stroke="#9d174d" stroke-width="2"/>
+              </g>
+
+              <!-- Lavender Scrunchie Accent (Bottom Left) -->
+              <g transform="translate(46, 76)">
+                <circle cx="15" cy="15" r="13" fill="#d8b4fe" stroke="#6b21a8" stroke-width="2"/>
+                <circle cx="15" cy="15" r="5" fill="#fff9f5" stroke="#6b21a8" stroke-width="1.8"/>
+              </g>
+            </svg>
+          </div>
+
+          <h2 class="font-display fluid-card-title font-bold text-[#3b1d36]">
+            Hair Accessories (Clamps, Clip, Scrunchies)
+          </h2>
+
+          <p class="fluid-body text-[#6e4f68]">
+            Cute everyday hair pieces for effortless half-up styles, quick buns, and soft ponytails without tugging or creasing.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-purple-100">
+          <!-- Accessory Tags -->
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200">Claw Clamps</span>
+            <span class="px-2.5 py-1 rounded-full bg-pink-50 text-pink-800 border border-pink-200">Hair Clips</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Scrunchies</span>
+          </div>
+          <p class="text-[11px] font-semibold text-[#6e4f68]">
+            ✨ Mix-and-match pastels, tortoiseshell, or cozy scrunchies all work!
+          </p>
+        </div>
+      </article>
+
+      <!-- WISHLIST #3: Anything you wish to give <3 -->
+      <article
+        id="card-3"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        data-card-id="3"
+        data-summary-title="Wishlist #3: Anything you wish to give <3"
+        class="wishlist-card relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5 focus:outline-none focus:ring-4 focus:ring-amber-300"
+      >
+        <!-- Selection Badge -->
+        <div
+          id="badge-3"
+          class="hidden self-start items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-200 via-pink-200 to-purple-200 border border-amber-400/80 text-xs font-extrabold text-[#3b1d36] shadow-sm animate-pop-badge"
+        >
+          <span>Selected Gift Idea 💗</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+              Wishlist #3
+            </span>
+            <span class="text-pink-500 text-sm font-bold" aria-hidden="true">💗</span>
+          </div>
+
+          <!-- Custom SVG Illustration: Charming Gift Box with Heart & Gold Ribbon -->
+          <div class="w-full h-40 rounded-2xl bg-gradient-to-br from-amber-50 via-pink-50/70 to-purple-100/70 border border-amber-200/80 flex items-center justify-center p-3">
+            <svg class="w-32 h-32 animate-gentle-float" style="animation-delay: 0.8s;" viewBox="0 0 140 140" role="img" aria-label="Charming gift box topped with a heart and golden ribbon">
+              <!-- Soft Shadow -->
+              <ellipse cx="70" cy="124" rx="38" ry="6" fill="#fde68a" opacity="0.7"/>
+              <!-- Floating Heart Above Gift -->
+              <path d="M70,32 C70,32 54,20 54,11 C54,6 58,3 63,3 C66.5,3 69,5.5 70,7.5 C71,5.5 73.5,3 77,3 C82,3 86,6 86,11 C86,20 70,32 70,32 Z" fill="#f43f5e" stroke="#881337" stroke-width="2.2"/>
+              <!-- Ribbon Bow -->
+              <path d="M70,52 C56,38 42,42 46,52 C49,58 62,56 70,53 Z" fill="#eab308" stroke="#713f12" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M70,52 C84,38 98,42 94,52 C91,58 78,56 70,53 Z" fill="#eab308" stroke="#713f12" stroke-width="2.2" stroke-linejoin="round"/>
+              <circle cx="70" cy="52" r="5" fill="#facc15" stroke="#713f12" stroke-width="2"/>
+              <!-- Gift Lid -->
+              <rect x="34" y="54" width="72" height="16" rx="5" fill="#f472b6" stroke="#831843" stroke-width="2.5"/>
+              <rect x="64" y="54" width="12" height="16" fill="#facc15" stroke="#713f12" stroke-width="2"/>
+              <!-- Gift Box Base -->
+              <rect x="39" y="70" width="62" height="46" rx="6" fill="#e9d5ff" stroke="#581c87" stroke-width="2.5"/>
+              <rect x="64" y="70" width="12" height="46" fill="#facc15" stroke="#713f12" stroke-width="2"/>
+              <!-- Sparkles -->
+              <circle cx="28" cy="42" r="3" fill="#eab308"/>
+              <circle cx="112" cy="38" r="3.5" fill="#ec4899"/>
+            </svg>
+          </div>
+
+          <h2 class="font-display fluid-card-title font-bold text-[#3b1d36]">
+            Anything you wish to give &lt;3
+          </h2>
+
+          <p class="fluid-body text-[#6e4f68]">
+            Thoughtful surprises, sweet treats, or anything that reminds you of me—the kindness and heart behind it mean the most.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-amber-100">
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">💗 Thoughtful Surprises</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">✨ Made with Care</span>
+          </div>
+          <p class="text-[11px] font-semibold text-[#6e4f68]">
+            🌸 Truly no pressure—any of the three is already a sweet gift!
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <!-- Action Bar: Copy Wishlist Summary & Live Selection Status -->
+    <section aria-label="Wishlist Actions" class="bg-white/90 border border-pink-200/80 rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left space-y-1">
+        <p id="selection-status" class="text-sm sm:text-base font-bold text-[#3b1d36]">
+          Any of the three. 💗 <span class="font-normal text-[#6e4f68]">Tap a card to mark a favorite pick.</span>
+        </p>
+        <p id="copy-feedback" role="status" aria-live="polite" class="text-xs sm:text-sm font-bold text-emerald-700 hidden">
+          ✓ Copied Cherry's Wishlist summary to your clipboard!
+        </p>
+      </div>
+
+      <button
+        id="btn-copy-summary"
+        type="button"
+        class="soft-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-extrabold text-sm sm:text-base shadow-md shadow-pink-500/20"
+      >
+        <span id="copy-icon">📋</span>
+        <span id="copy-label">Copy Wishlist Summary</span>
+      </button>
+    </section>
+
+    <!-- Warm Closing Note -->
+    <footer class="text-center pt-1 pb-2 space-y-1">
+      <p class="font-display text-2xl sm:text-3xl font-bold text-[#3b1d36]">
+        Thankyou!
+      </p>
+      <p class="text-xs sm:text-sm text-[#6e4f68] font-medium">
+        Cherry's Wishlist • Any of the three. 💗
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Track selected card ID (1, 2, 3, or null)
+    let selectedCardId = null;
+
+    const cards = document.querySelectorAll('.wishlist-card');
+    const statusEl = document.getElementById('selection-status');
+    const copyBtn = document.getElementById('btn-copy-summary');
+    const copyLabel = document.getElementById('copy-label');
+    const copyIcon = document.getElementById('copy-icon');
+    const copyFeedback = document.getElementById('copy-feedback');
+
+    const cardMessages = {
+      1: 'Selected Gift Idea 💗 — Thermal Water Bottle with Handle and Straw (Pink or Purple)',
+      2: 'Selected Gift Idea 💗 — Hair Accessories (Clamps, Clip, Scrunchies)',
+      3: 'Selected Gift Idea 💗 — Anything you wish to give <3',
+    };
+
+    // Spawn a soft celebratory sparkle burst over the tapped card
+    function spawnCardConfetti(cardEl) {
+      const colors = ['#f472b6', '#c084fc', '#facc15', '#fb7185', '#a855f7'];
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'confetti-sparkle';
+        dot.style.left = `${12 + Math.random() * 76}%`;
+        dot.style.top = `${8 + Math.random() * 20}%`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.animationDelay = `${Math.random() * 0.18}s`;
+        dot.style.animationDuration = `${1.05 + Math.random() * 0.55}s`;
+        cardEl.appendChild(dot);
+        setTimeout(() => dot.remove(), 1700);
+      }
+    }
+
+    function selectCard(cardId, cardEl) {
+      const isAlreadySelected = selectedCardId === cardId;
+      selectedCardId = isAlreadySelected ? null : cardId;
+
+      cards.forEach((c) => {
+        const id = Number(c.dataset.cardId);
+        const badge = document.getElementById(`badge-${id}`);
+        const active = id === selectedCardId;
+
+        c.classList.toggle('is-selected', active);
+        c.setAttribute('aria-pressed', String(active));
+
+        if (badge) {
+          if (active) {
+            badge.classList.remove('hidden');
+            badge.classList.add('inline-flex');
+          } else {
+            badge.classList.add('hidden');
+            badge.classList.remove('inline-flex');
+          }
+        }
+      });
+
+      if (selectedCardId) {
+        statusEl.innerHTML = `<span class="text-purple-800">${cardMessages[selectedCardId]}</span>`;
+        spawnCardConfetti(cardEl);
+      } else {
+        statusEl.innerHTML = `Any of the three. 💗 <span class="font-normal text-[#6e4f68]">Tap a card to mark a favorite pick.</span>`;
+      }
+    }
+
+    cards.forEach((card) => {
+      const id = Number(card.dataset.cardId);
+      card.addEventListener('click', () => selectCard(id, card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectCard(id, card);
+        }
+      });
+    });
+
+    // Build clean summary text for clipboard
+    function buildSummaryText() {
+      const lines = [
+        "Cherry's Wishlist",
+        "Any of the three. 💗",
+        "",
+        "Wishlist #1: Thermal Water Bottle with Handle and Straw (Pink or Purple)",
+        "Wishlist #2: Hair Accessories (Clamps, Clip, Scrunchies)",
+        "Wishlist #3: Anything you wish to give <3",
+      ];
+
+      if (selectedCardId) {
+        lines.push("");
+        lines.push(`Highlighted Pick: ${cardMessages[selectedCardId]}`);
+      }
+
+      lines.push("");
+      lines.push("Thankyou!");
+      return lines.join("\n");
+    }
+
+    // Copy to clipboard with fallback support for sandboxed/iframe contexts
+    function copySummaryToClipboard() {
+      const summary = buildSummaryText();
+
+      const showCopiedState = () => {
+        copyIcon.textContent = '✓';
+        copyLabel.textContent = 'Copied!';
+        copyFeedback.classList.remove('hidden');
+        setTimeout(() => {
+          copyIcon.textContent = '📋';
+          copyLabel.textContent = 'Copy Wishlist Summary';
+        }, 2000);
+      };
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(summary).then(showCopiedState).catch(() => {
+            fallbackCopy(summary);
+            showCopiedState();
+          });
+        } else {
+          fallbackCopy(summary);
+          showCopiedState();
+        }
+      } catch (err) {
+        fallbackCopy(summary);
+        showCopiedState();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Ignore if copy command is unavailable
+      }
+      document.body.removeChild(textarea);
+    }
+
+    copyBtn.addEventListener('click', copySummaryToClipboard);
+  </script>
+</body>
+</html>
